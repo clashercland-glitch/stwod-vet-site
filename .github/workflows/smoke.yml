@@ -1,0 +1,29 @@
+name: Browser smoke tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/static.py
+      - run: python tests/performance.py
+      - run: node --check assets/app.js
+      - run: node --check assets/theme-init.js
+      - run: node --check assets/hours.js
+      - run: node tests/hours.cjs
+      - run: node tests/bookings.cjs
+      - run: node tests/scenes.cjs
+      - run: node --check assets/scenes.js
+      - run: node --check assets/bookings.js
+      - run: node --check assets/admin.js
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/smoke.py
